@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "stores": [
+    {
+      "id": "event-copies",
+      "schema": {
+        "name": "com.clodhub/calendar-event",
+        "version": "1.0.0",
+        "file": "interfaces/calendar-event.schema.json"
+      }
+    }
+  ],
+  "export": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "exportAll",
+      "description": "Records.exportAll of the records store that holds the copies: each copy is a line of the collection the collection setting names (calendarEvents by default), with Google's event id as _id, the Google calendar id, provider google, and dates as {\"$date\": ISO text}. The events themselves stay in Google Calendar, which exports them as iCalendar files."
+    }
+  ],
+  "import": [
+    {
+      "format": "ndjson",
+      "portable": true,
+      "operation": "importAll"
+    }
+  ],
+  "steps": [],
+  "verification": {
+    "counts": true,
+    "checksums": "none: compare the exported lines of the collection before and after, which are the same text for the same documents",
+    "sampleReadBack": 20,
+    "endToEnd": "tests/web.test.ts"
+  },
+  "limits": {
+    "maxMegabytes": 100,
+    "requiresStop": true,
+    "cannotPreserve": [
+      "events made or removed in Google Calendar directly: they have no copy, or keep theirs until the shop deletes them"
+    ]
+  },
+  "retention": {
+    "afterRemovalDays": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "jobs": [
+    "calendar"
+  ],
+  "profiles": [
+    {
+      "id": "google",
+      "load": {
+        "requestsPerDay": 864000
+      },
+      "cost": "free",
+      "regions": [
+        "any"
+      ],
+      "compliance": [],
+      "provider": {
+        "name": "Google Calendar API",
+        "tier": "Standard Tier",
+        "limitsSource": "https://developers.google.com/workspace/calendar/api/guides/quotas"
+      },
+      "notes": "Google's quotas page (read on 2026-11-26): the Standard Tier is on by default at no cost and never produces charges; 10,000 requests a minute per project and 600 a minute per user per project. Every request of this component comes from the one service account, so the per-user limit is the one that binds: 600 a minute, which is 864,000 a day (the figure above, our arithmetic, not Google's). It counts calendar requests (one per availability check, booking or cancellation), not page views."
+    }
+  ],
+  "notes": "A Google account and a Google Cloud project with a service account are needed; neither has a charge for this use."
+}

@@ -1,0 +1,350 @@
+{
+  "name": "google-calendar",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Google calendar",
+  "description": "Booking events in the owner's Google calendars through the Google Calendar API with a service account: busy times, new events and deletions, with a copy of each event kept in the shop's records store.",
+  "facilities": [
+    {
+      "id": "calendar",
+      "description": "Busy times of Google calendars, new events and deletions through the Google Calendar API, signed in as a service account"
+    },
+    {
+      "id": "event-copies",
+      "description": "A copy of each event the shop makes, kept in its records store in the calendar class's event document shape"
+    }
+  ],
+  "provides": [
+    {
+      "id": "calendar",
+      "type": "com.clodhub/calendar",
+      "version": "1.0.0",
+      "path": "interfaces/calendar.json"
+    }
+  ],
+  "requires": [
+    {
+      "id": "records",
+      "type": "com.clodhub/records",
+      "version": "1.0.0",
+      "optional": true,
+      "path": "interfaces/required-records.json"
+    }
+  ],
+  "collect": [
+    {
+      "id": "clientEmailVariable",
+      "type": "string",
+      "grammar": "environment",
+      "required": false,
+      "secret": false,
+      "default": "GOOGLE_SERVICE_ACCOUNT_EMAIL"
+    },
+    {
+      "id": "privateKeyVariable",
+      "type": "string",
+      "grammar": "environment",
+      "required": false,
+      "secret": false,
+      "default": "GOOGLE_PRIVATE_KEY"
+    },
+    {
+      "id": "privateKey",
+      "type": "string",
+      "grammar": "identifier",
+      "required": false,
+      "secret": true
+    },
+    {
+      "id": "colour",
+      "type": "string",
+      "grammar": "identifier",
+      "required": false,
+      "secret": false,
+      "default": "c9"
+    },
+    {
+      "id": "collection",
+      "type": "string",
+      "grammar": "identifier",
+      "required": false,
+      "secret": false,
+      "default": "calendarEvents"
+    }
+  ],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [
+    "implementation/server/settings.ts"
+  ],
+  "text": {
+    "purpose": "The web shop books treatments into calendars and asks them which times are taken. This component keeps the bookings in the owner's Google calendars, as the source did. It signs in as a Google Cloud service account (a JSON Web Token signed RS256 with WebCrypto, exchanged for an access token that it keeps until a minute before it expires or Google refuses it) and calls the Google Calendar API with `fetch`: free/busy for `busy`, events insert for `createEvent`, in the event colour the `colour` setting names, and events delete for `deleteEvent`. Calendars are Google calendar ids. Given a records store, it also keeps a copy of each event it makes, in the document shape records-calendar keeps (`interfaces/calendar-event.schema.json`, with Google's event id and calendar id), so the shop has its own list of bookings and can move to records-calendar with them; busy times always come from Google. It implements the calendar class; `simulate: true` keeps events in the process and calls nothing.",
+    "userInputs": "`clientEmailVariable` and `privateKeyVariable` name the environment variables that hold the service account's email address and its private key (the PEM text of the key file's `private_key`; line breaks may be written as `\\n`). `privateKey` is the reference to that key as a secret; the code reads the key itself from the variable `privateKeyVariable` names. `colour` is the event colour: `c1` to `c11` for Google's event colour ids 1 to 11 (default `c9`, the source's colour 9), or `none` for the calendar's own colour. `collection` names the records collection for the copies (default `calendarEvents`, as in records-calendar).",
+    "integration": "Server only. The application creates the calendar once per process with `createCalendar({ records })`, passing the store it opened for the records slot (the calendar keeps its access token, so one per process means one token request an hour), and gives it to reservations with the Google calendar ids to book into and to check. Every operation fails open: without the two environment variables, with a refused token, or when Google cannot be reached, `busy` and `createEvent` give null and `deleteEvent` false, each logged, and reservations goes ahead. A calendar Google answers with an error for counts as free (logged). Requests time out after 10 seconds. The copies are written after Google answers and never read for busy times; a deleted event, or one Google no longer has, loses its copy. Arguments outside their shape throw `RangeError`.",
+    "infrastructure": "A Google account with the shop's calendars, and a Google Cloud project with the Google Calendar API enabled and a service account with a JSON key; each calendar is shared with the service account's address with permission to make changes to events. The Calendar API's Standard Tier has no charge and allows 10,000 requests a minute per project and 600 a minute per user per project; the service account is the one user (https://developers.google.com/workspace/calendar/api/guides/quotas, read on 2026-11-26). Each availability check is one free/busy request, each booking one insert and each cancellation one delete, plus at most one token request an hour per server process. The copies need the records store's space, about half a kilobyte an event.",
+    "verification": "`tests/web.test.ts` generates an RSA key pair with WebCrypto, verifies the JWT of the token request with the public key, and drives the token endpoint, free/busy, insert and delete through a `fetch` double that acts as Google: the key with and without `\\n` escapes, the token kept until a minute before it expires, dropped when Google refuses it and shared by callers at the same moment, the request addresses, headers and bodies, Google's offsets turned into UTC blocks cut to the range, calendar errors counted as free, the source's colour and time zone, deletes of unknown and removed events, refused tokens (asked again next time), network errors, refused and unreadable replies and a timeout, missing and broken keys (nothing sent), the copies in the records store with their removal, a store that fails, the copies moved with an export, simulated mode, argument errors and the example. The calendar class's own suite (`classes/calendar-class/check.mjs`) checks the shared contract in simulated mode.",
+    "scenarios": "A studio that already plans its days in Google Calendar takes online bookings into its room calendar; a massage booked by phone and entered in Google by hand blocks that time online too. Home visits book into a second calendar for travel. The owner later moves to records-calendar without an outside account, and the copies come along as its events.",
+    "updates": "Patch updates replace the files only; the copies follow `interfaces/calendar-event.schema.json`, which every version reads. Removing the component leaves the events in Google Calendar and the copies in the records store, where records-calendar takes them over when its calendar names are the same Google calendar ids."
+  },
+  "agentInstructions": "Select this component for the calendar slot when the owner keeps the shop's bookings in Google Calendar; the recipe's calendar job chooses it as the profile `google`. Set `privateKey` to the owner's secret reference for the service account's private key; the server reads the key from the variable `privateKeyVariable` names (`GOOGLE_PRIVATE_KEY` by default) and the service account's email address from the one `clientEmailVariable` names (`GOOGLE_SERVICE_ACCOUNT_EMAIL`). Connect the records store to the optional `records` port so the shop keeps its own copy of the bookings. Ask for the Google calendar ids reservations books into and checks.",
+  "developerInstructions": "In Google Cloud: create a project, enable the Google Calendar API, create a service account and add a JSON key. Put the key file's `client_email` in `GOOGLE_SERVICE_ACCOUNT_EMAIL` and its `private_key` in `GOOGLE_PRIVATE_KEY` (as the file has it; `\\n` for line breaks is fine). In Google Calendar, share each calendar the shop uses with the service account's address with permission to make changes to events, and copy each calendar's id from its settings (Integrate calendar). To check it works: with the variables set, `await createCalendar().busy({ calendars: [id], from, to })` gives a list, not null; null means the log says why.",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "calendar"
+    ],
+    "profiles": [
+      {
+        "id": "google",
+        "load": {
+          "requestsPerDay": 864000
+        },
+        "cost": "free",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Google Calendar API",
+          "tier": "Standard Tier",
+          "limitsSource": "https://developers.google.com/workspace/calendar/api/guides/quotas"
+        },
+        "notes": "Google's quotas page (read on 2026-11-26): the Standard Tier is on by default at no cost and never produces charges; 10,000 requests a minute per project and 600 a minute per user per project. Every request of this component comes from the one service account, so the per-user limit is the one that binds: 600 a minute, which is 864,000 a day (the figure above, our arithmetic, not Google's). It counts calendar requests (one per availability check, booking or cancellation), not page views."
+      }
+    ],
+    "notes": "A Google account and a Google Cloud project with a service account are needed; neither has a charge for this use."
+  },
+  "migration": {
+    "format": 1,
+    "stores": [
+      {
+        "id": "event-copies",
+        "schema": {
+          "name": "com.clodhub/calendar-event",
+          "version": "1.0.0",
+          "file": "interfaces/calendar-event.schema.json"
+        }
+      }
+    ],
+    "export": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "exportAll",
+        "description": "Records.exportAll of the records store that holds the copies: each copy is a line of the collection the collection setting names (calendarEvents by default), with Google's event id as _id, the Google calendar id, provider google, and dates as {\"$date\": ISO text}. The events themselves stay in Google Calendar, which exports them as iCalendar files."
+      }
+    ],
+    "import": [
+      {
+        "format": "ndjson",
+        "portable": true,
+        "operation": "importAll"
+      }
+    ],
+    "steps": [],
+    "verification": {
+      "counts": true,
+      "checksums": "none: compare the exported lines of the collection before and after, which are the same text for the same documents",
+      "sampleReadBack": 20,
+      "endToEnd": "tests/web.test.ts"
+    },
+    "limits": {
+      "maxMegabytes": 100,
+      "requiresStop": true,
+      "cannotPreserve": [
+        "events made or removed in Google Calendar directly: they have no copy, or keep theirs until the shop deletes them"
+      ]
+    },
+    "retention": {
+      "afterRemovalDays": 0
+    }
+  },
+  "infrastructure": {
+    "accounts": [
+      "Google Cloud service account"
+    ],
+    "deployedReason": "No deployed service: the application's server calls the Google Calendar API, and keeps the copies in its records store."
+  },
+  "modules": {
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/google-calendar/issues",
+    "repository": "https://github.com/clodhub/google-calendar",
+    "updates": {
+      "source": "https://github.com/clodhub/google-calendar/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/calendar-class",
+        "version": "1.0.0",
+        "digest": "f126f067474ddcda0378b0c8dad9c54bba828fc1a434c6cde8b5fc102719857b"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/calendar-class",
+        "version": "1.0.0",
+        "title": "Calendar",
+        "summary": "Events on calendars the owner names, their busy times and deletion, kept in the shop's records store or an outside calendar service, with a simulated mode",
+        "category": "scheduling/calendars",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/calendar",
+            "version": "1.0.0",
+            "path": "classes/calendar-class/calendar.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [
+          {
+            "type": "com.clodhub/records",
+            "version": "1.0.0"
+          }
+        ],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "privateKey": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "collection": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/calendar-class/calendar-event.schema.json",
+            "digest": "11ef3262058e202ae3d5df1524d97355c780e31fba1a1ddbe5999e2969b982cb"
+          },
+          {
+            "path": "classes/calendar-class/calendar.json",
+            "digest": "5a92a8bcbd7b5f7110384377c4ba649239d300455412239f424ca0929f2e45f6"
+          },
+          {
+            "path": "classes/calendar-class/check.mjs",
+            "digest": "425194c464dccc3b524027e66d6606b349fe4f50ed4ddc4d991160920cd7bba0"
+          },
+          {
+            "path": "classes/calendar-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/calendar-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/calendar-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/calendar-class",
+      "version": "1.0.0",
+      "digest": "f126f067474ddcda0378b0c8dad9c54bba828fc1a434c6cde8b5fc102719857b"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server"
+  ]
+}

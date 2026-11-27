@@ -1,0 +1,69 @@
+{
+  "id": "com.clodhub.google-calendar",
+  "name": "Google calendar",
+  "kind": "component",
+  "status": "example",
+  "package": "pkg:clod/com.clodhub/google-calendar",
+  "version": "0.1.0",
+  "ports": [
+    {
+      "id": "records",
+      "name": "Records",
+      "direction": "input",
+      "kind": "interface",
+      "type": "com.clodhub/records",
+      "version": "1.0.0",
+      "required": false,
+      "cardinality": "one"
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "direction": "output",
+      "kind": "interface",
+      "type": "com.clodhub/calendar",
+      "version": "1.0.0"
+    }
+  ],
+  "settings": [
+    {
+      "id": "clientEmailVariable",
+      "name": "Clientemailvariable",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "GOOGLE_SERVICE_ACCOUNT_EMAIL"
+    },
+    {
+      "id": "privateKeyVariable",
+      "name": "Privatekeyvariable",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "GOOGLE_PRIVATE_KEY"
+    },
+    {
+      "id": "privateKey",
+      "name": "Privatekey",
+      "type": "string",
+      "required": false,
+      "secret": true
+    },
+    {
+      "id": "colour",
+      "name": "Colour",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "c9"
+    },
+    {
+      "id": "collection",
+      "name": "Collection",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "calendarEvents"
+    }
+  ]
+}
