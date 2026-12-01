@@ -14,7 +14,7 @@ const template = new URL("../implementation/server/settings.ts", import.meta.url
 const LABEL = "PRIVATE KEY";
 const ROOM = "room-1@group.calendar.google.com";
 const HOME = "home-visits@group.calendar.google.com";
-const EMAIL = "bookings@example-studio.iam.gserviceaccount.com";
+const EMAIL = "bookings@example-shop.iam.gserviceaccount.com";
 
 // A service account key made here: the private key as PEM text, as a key file holds it, and the public key Google would hold.
 const pair = await crypto.subtle.generateKey(
@@ -29,7 +29,7 @@ const at = (time: string, day = "05") => new Date(`2026-05-${day}T${time}:00.000
 const block = (start: string, end: string) => ({ start: at(start).toISOString(), end: at(end).toISOString() });
 const day = { from: at("00:00"), to: at("00:00", "06") };
 const event = (fields: Record<string, unknown> = {}) => ({
-  calendar: ROOM, start: at("09:00"), end: at("10:00"), summary: "Relaxing Massage - Sam P.", description: "Client: Sam P.",
+  calendar: ROOM, start: at("09:00"), end: at("10:00"), summary: "Example service 1 - Sam P.", description: "Client: Sam P.",
   timeZone: "Europe/Madrid", ...fields,
 }) as never;
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
@@ -125,8 +125,8 @@ test("the settings template names only declared plain settings and renders to th
   assert.deepEqual(settingsFrom(rendered.rawSettings), DEFAULT_SETTINGS);
   assert.deepEqual(installedSettings(), DEFAULT_SETTINGS);
   assert.equal(DEFAULT_SETTINGS.collection, EVENTS_COLLECTION);
-  assert.deepEqual(settingsFrom({ colour: "none", collection: "studio_events", privateKeyVariable: "STUDIO_KEY" }),
-    { ...DEFAULT_SETTINGS, colour: "none", collection: "studio_events", privateKeyVariable: "STUDIO_KEY" });
+  assert.deepEqual(settingsFrom({ colour: "none", collection: "shop_events", privateKeyVariable: "SHOP_KEY" }),
+    { ...DEFAULT_SETTINGS, colour: "none", collection: "shop_events", privateKeyVariable: "SHOP_KEY" });
   for (const raw of [{ clientEmailVariable: "google_email" }, { privateKeyVariable: "" }, { colour: "c12" }, { colour: "c0" }, { colour: "blue" },
     { collection: "calendar-events" }]) {
     assert.throws(() => settingsFrom(raw), RangeError, JSON.stringify(raw));
@@ -230,7 +230,7 @@ test("createEvent inserts the event with the source's colour and time zone and r
   assert.equal(insert.method, "POST");
   assert.equal(insert.headers.authorization, "Bearer token-1");
   assert.deepEqual(JSON.parse(insert.body!), {
-    summary: "Relaxing Massage - Sam P.", description: "Client: Sam P.\nPhone: +44 20 7946 0000",
+    summary: "Example service 1 - Sam P.", description: "Client: Sam P.\nPhone: +44 20 7946 0000",
     start: { dateTime: "2026-05-05T09:00:00.000Z", timeZone: "Europe/Madrid" }, end: { dateTime: "2026-05-05T10:00:00.000Z", timeZone: "Europe/Madrid" },
     colorId: "9",
   });
@@ -313,7 +313,7 @@ test("without a service account in the environment nothing is sent: busy null, c
     assert.ok(results.every((result) => result.logged[0].includes("not configured: set GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY")));
     assert.equal(google.calls.length, 0);
   }
-  const named = setup({ env: { STUDIO_EMAIL: EMAIL, STUDIO_KEY: pem }, settings: { clientEmailVariable: "STUDIO_EMAIL", privateKeyVariable: "STUDIO_KEY" } });
+  const named = setup({ env: { SHOP_EMAIL: EMAIL, SHOP_KEY: pem }, settings: { clientEmailVariable: "SHOP_EMAIL", privateKeyVariable: "SHOP_KEY" } });
   assert.deepEqual(await named.calendar.busy({ calendars: [ROOM], ...day }), []);
   const broken = setup({ env: { ...env, GOOGLE_PRIVATE_KEY: "-----BEGIN KEY-----\\nnot base64!\\n-----END KEY-----" } });
   const result = await captured(() => broken.calendar.busy({ calendars: [ROOM], ...day }));
@@ -328,7 +328,7 @@ test("with a records store, a copy of each event is kept in the shape of calenda
   const created = await calendar.createEvent(event());
   const copies = store.collection(EVENTS_COLLECTION);
   assert.deepEqual(await copies.find({}), [{
-    _id: created!.id, calendar: ROOM, start: at("09:00"), end: at("10:00"), summary: "Relaxing Massage - Sam P.", description: "Client: Sam P.",
+    _id: created!.id, calendar: ROOM, start: at("09:00"), end: at("10:00"), summary: "Example service 1 - Sam P.", description: "Client: Sam P.",
     timeZone: "Europe/Madrid", createdAt: now(), provider: "google",
   }]);
   const schema = JSON.parse(readFileSync(new URL("../interfaces/calendar-event.schema.json", import.meta.url), "utf8"));
@@ -350,9 +350,9 @@ test("with a records store, a copy of each event is kept in the shape of calenda
   assert.equal((await captured(() => calendar.deleteEvent({ calendar: ROOM, id: second!.id }))).value, false);
   assert.equal(await copies.countDocuments({ provider: "google" }), 0);
   // Another collection, by setting.
-  const other = setup({ records: store, settings: { collection: "studioEvents" } });
+  const other = setup({ records: store, settings: { collection: "shopEvents" } });
   await other.calendar.createEvent(event());
-  assert.equal(await store.collection("studioEvents").countDocuments({ provider: "google" }), 1);
+  assert.equal(await store.collection("shopEvents").countDocuments({ provider: "google" }), 1);
 });
 
 test("a copy that cannot be kept is logged and the event is still returned; the copies move with the records store", async () => {

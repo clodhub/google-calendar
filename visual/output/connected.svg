@@ -23,7 +23,7 @@
 <text xml:space="preserve" text-anchor="start" x="102.61" y="-256.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="136.74" y="-246.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Google calendar</text>
 <text xml:space="preserve" text-anchor="start" x="88.74" y="-236.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/google&#45;calendar</text>
-<text xml:space="preserve" text-anchor="start" x="123.24" y="-226.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="123.24" y="-226.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="16.24" y="-198" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="269.24" y="-198" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="10.24,-128 10.24,-188 175.99,-188 175.99,-128 10.24,-128"/>
@@ -36,7 +36,7 @@
 <text xml:space="preserve" text-anchor="start" x="224.24" y="-168.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Calendar </text>
 <text xml:space="preserve" text-anchor="start" x="278.99" y="-168.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="185.99" y="-158.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/calendar</text>
-<text xml:space="preserve" text-anchor="start" x="237.74" y="-148.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="237.74" y="-148.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="221.99" y="-138.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <text xml:space="preserve" text-anchor="start" x="16.24" y="-112" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Clientemailvariable: GOOGLE_SERVICE_ACCOUNT_EMAIL</text>
 <text xml:space="preserve" text-anchor="start" x="16.24" y="-87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Privatekeyvariable: GOOGLE_PRIVATE_KEY</text>
@@ -60,7 +60,7 @@
 <text xml:space="preserve" text-anchor="start" x="481.49" y="-168.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="488.99" y="-168.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Calendar</text>
 <text xml:space="preserve" text-anchor="start" x="443.24" y="-158" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/calendar</text>
-<text xml:space="preserve" text-anchor="start" x="494.99" y="-148" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="494.99" y="-148" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">@ 1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="482.99" y="-138" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="591.99,-127.5 591.99,-187.5 757.74,-187.5 757.74,-127.5 591.99,-127.5"/>
 <text xml:space="preserve" text-anchor="start" x="645.24" y="-168.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Records </text>

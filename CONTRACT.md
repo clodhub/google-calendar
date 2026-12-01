@@ -1,7 +1,7 @@
 # Google calendar component
 
 ## Purpose and facilities
-The web shop books treatments into calendars and asks them which times are taken. This component keeps the bookings in the owner's Google calendars, as the source did. It signs in as a Google Cloud service account (a JSON Web Token signed RS256 with WebCrypto, exchanged for an access token that it keeps until a minute before it expires or Google refuses it) and calls the Google Calendar API with `fetch`: free/busy for `busy`, events insert for `createEvent`, in the event colour the `colour` setting names, and events delete for `deleteEvent`. Calendars are Google calendar ids. Given a records store, it also keeps a copy of each event it makes, in the document shape records-calendar keeps (`interfaces/calendar-event.schema.json`, with Google's event id and calendar id), so the shop has its own list of bookings and can move to records-calendar with them; busy times always come from Google. It implements the calendar class; `simulate: true` keeps events in the process and calls nothing.
+The web shop books appointments into calendars and asks them which times are taken. This component keeps the bookings in the owner's Google calendars, as the source did. It signs in as a Google Cloud service account (a JSON Web Token signed RS256 with WebCrypto, exchanged for an access token that it keeps until a minute before it expires or Google refuses it) and calls the Google Calendar API with `fetch`: free/busy for `busy`, events insert for `createEvent`, in the event colour the `colour` setting names, and events delete for `deleteEvent`. Calendars are Google calendar ids. Given a records store, it also keeps a copy of each event it makes, in the document shape records-calendar keeps (`interfaces/calendar-event.schema.json`, with Google's event id and calendar id), so the shop has its own list of bookings and can move to records-calendar with them; busy times always come from Google. It implements the calendar class; `simulate: true` keeps events in the process and calls nothing.
 
 Facilities: `calendar` (Busy times of Google calendars, new events and deletions through the Google Calendar API, signed in as a service account); `event-copies` (A copy of each event the shop makes, kept in its records store in the calendar class's event document shape).
 
@@ -26,7 +26,7 @@ Dependencies: none.
 `tools.lock.json` pins verification tools: node 26.5. Licence: `Apache-2.0` (`LICENCE`, `NOTICE`).
 
 ## Provided interfaces
-- `interfaces/calendar.json` defines `calendar` (com.clodhub/calendar) version 1.0.0.
+- `interfaces/calendar.json` defines `calendar` (com.clodhub/calendar) version 1.1.0.
 
 ## Required interfaces
 - `records` (com.clodhub/records) version 1.0.0, supplied by the recipe or application (optional; may stay unconnected).
@@ -46,7 +46,7 @@ A Google account with the shop's calendars, and a Google Cloud project with the 
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-A studio that already plans its days in Google Calendar takes online bookings into its room calendar; a massage booked by phone and entered in Google by hand blocks that time online too. Home visits book into a second calendar for travel. The owner later moves to records-calendar without an outside account, and the copies come along as its events.
+A shop that already plans its days in Google Calendar takes online bookings into its room calendar; a service booked by phone and entered in Google by hand blocks that time online too. Home visits book into a second calendar for travel. The owner later moves to records-calendar without an outside account, and the copies come along as its events.
 
 ## Updates and removal
 Patch updates replace the files only; the copies follow `interfaces/calendar-event.schema.json`, which every version reads. Removing the component leaves the events in Google Calendar and the copies in the records store, where records-calendar takes them over when its calendar names are the same Google calendar ids.

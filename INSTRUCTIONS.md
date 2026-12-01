@@ -3,14 +3,14 @@
 ## For the agent
 Select this component for the calendar slot when the owner keeps the shop's bookings in Google Calendar; the recipe's calendar job chooses it as the profile `google`. Set `privateKey` to the owner's secret reference for the service account's private key; the server reads the key from the variable `privateKeyVariable` names (`GOOGLE_PRIVATE_KEY` by default) and the service account's email address from the one `clientEmailVariable` names (`GOOGLE_SERVICE_ACCOUNT_EMAIL`). Connect the records store to the optional `records` port so the shop keeps its own copy of the bookings. Ask for the Google calendar ids reservations books into and checks.
 
-- Select package `pkg:clod/com.clodhub/google-calendar` version `0.1.0`.
+- Select package `pkg:clod/com.clodhub/google-calendar` version `0.2.0`.
 - Settings to configure:
   - `clientEmailVariable` (string, environment; optional; default `GOOGLE_SERVICE_ACCOUNT_EMAIL`)
   - `privateKeyVariable` (string, environment; optional; default `GOOGLE_PRIVATE_KEY`)
   - `privateKey` (string, identifier; optional; secret, supplied only by reference)
   - `colour` (string, identifier; optional; default `c9`)
   - `collection` (string, identifier; optional; default `calendarEvents`)
-- Connect the provided `calendar` (com.clodhub/calendar 1.0.0) to the consumer that needs it.
+- Connect the provided `calendar` (com.clodhub/calendar 1.1.0) to the consumer that needs it.
 - Connect `records` from the records slot. It is optional: without it no copies are kept, and busy times, bookings and deletions work the same.
 - Secrets are given by reference (`secretRef`) only, never by value.
 

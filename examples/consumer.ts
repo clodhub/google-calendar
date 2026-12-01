@@ -1,6 +1,6 @@
 import { createCalendar, type Fetch } from "../implementation/server/index.ts";
 
-// Example Studio checks a day's busy times across its two Google calendars, books a treatment and cancels it.
+// Example Shop checks a day's busy times across its two Google calendars, books a service and cancels it.
 // Without `fetch` and `env` it calls Google with the server's environment; with `simulate` it calls nothing.
 export async function bookAndCancel(options: { fetch?: Fetch; env?: Record<string, string | undefined>; simulate?: boolean } = {}) {
   const calendar = createCalendar(options);
@@ -10,7 +10,7 @@ export async function bookAndCancel(options: { fetch?: Fetch; env?: Record<strin
     calendar: rooms[0],
     start: new Date("2026-06-02T10:00:00Z"),
     end: new Date("2026-06-02T11:00:00Z"),
-    summary: "Relaxing Massage - Sam P.",
+    summary: "Example service 1 - Sam P.",
     description: "Client: Sam P.\nEmail: sam@example.com",
     timeZone: "Europe/Madrid",
   });

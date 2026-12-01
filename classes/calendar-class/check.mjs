@@ -14,7 +14,7 @@ const travel = `travel-${run}`;
 const at = (time, day = '05') => new Date(`2026-05-${day}T${time}:00.000Z`);
 const block = (start, end) => ({ start: at(start).toISOString(), end: at(end).toISOString() });
 const day = { from: at('00:00'), to: at('00:00', '06') };
-const event = (fields) => ({ calendar: bookings, start: at('09:00'), end: at('10:00'), summary: 'Relaxing Massage - Sam P.',
+const event = (fields) => ({ calendar: bookings, start: at('09:00'), end: at('10:00'), summary: 'Example service 1 - Sam P.',
   description: 'Client: Sam P.\nPhone: +44 20 7946 0000', timeZone: 'Europe/London', ...fields });
 
 async function quiet(action) {
@@ -33,18 +33,18 @@ assert.deepEqual(await calendar.busy({ calendars: [], ...day }), []);
 assert.deepEqual(await calendar.busy({ calendars: [bookings], ...day }), []);
 
 // An event is busy on its own calendar and on no other.
-const massage = await calendar.createEvent(event({}));
-assert.equal(typeof massage.id, 'string');
-assert.ok(massage.id.length > 0);
-assert.equal(massage.calendar, bookings);
-assert.ok(massage.link === null || typeof massage.link === 'string');
+const booked = await calendar.createEvent(event({}));
+assert.equal(typeof booked.id, 'string');
+assert.ok(booked.id.length > 0);
+assert.equal(booked.calendar, bookings);
+assert.ok(booked.link === null || typeof booked.link === 'string');
 assert.deepEqual(await calendar.busy({ calendars: [bookings], ...day }), [block('09:00', '10:00')]);
 assert.deepEqual(await calendar.busy({ calendars: [travel], ...day }), []);
 
 // Several calendars: the blocks of each, in time order.
 const visit = await calendar.createEvent(event({ calendar: travel, start: at('07:30'), end: at('08:30'), summary: 'Travel' }));
 assert.equal(visit.calendar, travel);
-assert.notEqual(visit.id, massage.id);
+assert.notEqual(visit.id, booked.id);
 assert.deepEqual(await calendar.busy({ calendars: [bookings, travel], ...day }), [block('07:30', '08:30'), block('09:00', '10:00')]);
 
 // Only within the range: an event that touches the range is not busy in it, and a block is cut to the range.
@@ -72,7 +72,7 @@ assert.ok(unnamed.logged.length > 0);
 const nowhere = await quiet(() => calendar.createEvent(event({ calendar: '' })));
 assert.equal(nowhere.value, null);
 assert.ok(nowhere.logged.length > 0);
-const unnamedDelete = await quiet(() => calendar.deleteEvent({ calendar: '', id: massage.id }));
+const unnamedDelete = await quiet(() => calendar.deleteEvent({ calendar: '', id: booked.id }));
 assert.equal(unnamedDelete.value, false);
 
 // Arguments outside their documented shape are programmer errors; nothing is kept from them.
@@ -88,18 +88,18 @@ await assert.rejects(calendar.deleteEvent(null), RangeError);
 assert.deepEqual(await calendar.busy({ calendars: [bookings], ...day }), [block('09:00', '10:00')]);
 
 // Deleting: another calendar's event or an unknown id is false; a deleted event is no longer busy and cannot be deleted again.
-assert.equal(await calendar.deleteEvent({ calendar: travel, id: massage.id }), false);
+assert.equal(await calendar.deleteEvent({ calendar: travel, id: booked.id }), false);
 assert.equal(await calendar.deleteEvent({ calendar: bookings, id: 'no-such-event' }), false);
-assert.equal(await calendar.deleteEvent({ calendar: bookings, id: massage.id }), true);
+assert.equal(await calendar.deleteEvent({ calendar: bookings, id: booked.id }), true);
 assert.deepEqual(await calendar.busy({ calendars: [bookings, travel], ...day }), [block('07:30', '08:30')]);
-assert.equal(await calendar.deleteEvent({ calendar: bookings, id: massage.id }), false);
+assert.equal(await calendar.deleteEvent({ calendar: bookings, id: booked.id }), false);
 assert.equal(await other.deleteEvent({ calendar: travel, id: visit.id }), true);
 assert.deepEqual(await calendar.busy({ calendars: [bookings, travel], ...day }), []);
 
 // The iCalendar feed, on implementations that have one.
 if (calendar.ics !== undefined) {
   assert.equal(typeof calendar.ics, 'function');
-  const facial = await calendar.createEvent(event({ start: at('15:00'), end: at('16:00'), summary: 'Deep Facial; Jo, K.', description: 'Room 2\nBring nothing' }));
+  const afternoon = await calendar.createEvent(event({ start: at('15:00'), end: at('16:00'), summary: 'Example service 2; Jo, K.', description: 'Room 2\nBring nothing' }));
   await calendar.createEvent(event({ start: at('11:00', '06'), end: at('12:00', '06') }));
   const text = await calendar.ics(bookings, day.from, day.to);
   assert.ok(text.startsWith('BEGIN:VCALENDAR\r\n'));
@@ -108,8 +108,8 @@ if (calendar.ics !== undefined) {
   for (const line of text.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   const lines = text.replace(/\r\n[ \t]/g, '').split('\r\n');
   assert.equal(lines.filter((line) => line === 'BEGIN:VEVENT').length, 1);
-  for (const expected of ['VERSION:2.0', `UID:${facial.id}`, 'DTSTART:20260505T150000Z', 'DTEND:20260505T160000Z',
-    'SUMMARY:Deep Facial\\; Jo\\, K.', 'DESCRIPTION:Room 2\\nBring nothing', 'END:VEVENT']) {
+  for (const expected of ['VERSION:2.0', `UID:${afternoon.id}`, 'DTSTART:20260505T150000Z', 'DTEND:20260505T160000Z',
+    'SUMMARY:Example service 2\\; Jo\\, K.', 'DESCRIPTION:Room 2\\nBring nothing', 'END:VEVENT']) {
     assert.ok(lines.includes(expected), expected);
   }
   assert.ok(lines.some((line) => line.startsWith('PRODID:')));

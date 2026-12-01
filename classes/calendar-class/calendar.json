@@ -2,7 +2,7 @@
   "openrpc": "1.3.2",
   "info": {
     "title": "com.clodhub/calendar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Events on calendars the owner names, the busy times of those calendars, and deletion: what the shop's booking needs from a calendar. records-calendar keeps the events in the shop's own records store and serves them as an iCalendar feed; google-calendar keeps them in Google Calendar, with a copy in the records store. Both write the same com.clodhub/calendar-event documents, so a shop moves from one to the other with its events. Every implementation has a simulated mode, so the shop and the class checks run without a store, an account or a network. Server only."
   },
   "methods": [
@@ -274,7 +274,7 @@
           },
           "summary": {
             "type": "string",
-            "description": "The event's title, such as the treatment and the client's name."
+            "description": "The event's title, such as the service and the client's name."
           },
           "description": {
             "type": "string",
