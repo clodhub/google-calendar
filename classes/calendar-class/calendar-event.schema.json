@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "com.clodhub/calendar-event",
+  "x-version": "1.0.0",
+  "description": "One calendar event kept in a records store, in the collection the component's collection setting names (calendarEvents by default), with canonical instant strings. records-calendar keeps its events so; google-calendar keeps a copy of each event it made in Google Calendar, with Google's event id and calendar id, so records-calendar can take the events over unchanged.",
+  "type": "object",
+  "properties": {
+    "_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The stable event identifier derived from its calendar and clientReference."
+    },
+    "clientReference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "description": "Immutable caller-owned creation reference scoped to the calendar. Include the installation identity and operation identity; reuse unchanged after a lost response."
+    },
+    "calendar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The calendar, as createEvent was given it: a name the owner chose (such as bookings), or a Google calendar id."
+    },
+    "start": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "description": "An instant in YYYY-MM-DDTHH:mm:ss.sssZ form in Coordinated Universal Time."
+    },
+    "end": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "description": "An instant in YYYY-MM-DDTHH:mm:ss.sssZ form in Coordinated Universal Time."
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "timeZone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The IANA time zone the event was made in, such as Europe/Madrid."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "description": "An instant in YYYY-MM-DDTHH:mm:ss.sssZ form in Coordinated Universal Time."
+    },
+    "deletedAt": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "description": "An instant in YYYY-MM-DDTHH:mm:ss.sssZ form in Coordinated Universal Time."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null for active events; the deletion instant for retained records-backed deletion markers."
+    },
+    "provider": {
+      "enum": [
+        "google"
+      ],
+      "description": "On a copy: the calendar service that holds the event. Absent on records-calendar's own events."
+    }
+  },
+  "required": [
+    "_id",
+    "clientReference",
+    "calendar",
+    "start",
+    "end",
+    "summary",
+    "description",
+    "timeZone",
+    "createdAt",
+    "deletedAt"
+  ],
+  "additionalProperties": false,
+  "x-clodhub-modules": {}
+}

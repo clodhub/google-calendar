@@ -1,0 +1,21 @@
+# Source mapping
+
+Reference revision: `219d7dc979278f850fe0efd83c5e11eee26c3217` of `george-mcintyre/totalsculpt` (the totalsculpt.com web monorepo). Paths below are relative to that repository's root.
+
+The source calls Google Calendar through the `googleapis` package (`web/apps/beauty-center/package.json`, `googleapis` ^171.4.0). This component makes the same calls with `fetch` and WebCrypto and imports no package.
+
+- `implementation/server/auth.ts` <- the service account sign-in of `web/apps/beauty-center/src/lib/google-calendar.ts:6-14`: the email and private key from the environment, `\n` escapes in the key turned into line breaks (`:9`), the scope `https://www.googleapis.com/auth/calendar` (`:10`).
+  - Generalised: `googleapis`' JWT client is replaced by the HTTP steps of Google's OAuth 2.0 for service accounts (https://developers.google.com/identity/protocols/oauth2/service-account): a JWT with `iss`, `scope`, `aud`, `iat` and `exp` an hour later, signed RS256 (RSASSA-PKCS1-v1_5 with SHA-256) with a key imported by `crypto.subtle.importKey("pkcs8", ...)` from the PEM text, posted to `https://oauth2.googleapis.com/token`; the variable names are settings.
+  - Added: the access token is kept until a minute before it expires or Google refuses it (401), and callers at the same moment share one request; requests time out after 10 seconds.
+- `implementation/server/calendar.ts` <- the calendar operations of `web/apps/beauty-center/src/lib/google-calendar.ts` and their callers:
+  - `busy` <- `fetchBusyBlocks` (`:45-92`): calendars without an id left out with a warning (`:56-64`), none left gives null (`:66-69`), `freebusy.query` with `timeMin`, `timeMax` and `items` (`:73-80`), each calendar's busy blocks gathered and its errors logged, so a calendar with an error counts as free (`:82-85`), a failure logged and null (`:88-91`); callers go ahead when it is null: `isSlotStillFree` (`:147-161`), `web/apps/beauty-center/src/app/api/reserve/route.ts:260-272`;
+  - `createEvent` <- `createBookingEvent` (`:224-383`): no calendar gives null (`:249-254`), `events.insert` with the summary, the description, start and end with the time zone, and `colorId` 9 (`:356-372`), the id, link and calendar returned (`:374-378`), a failure logged and null (`:379-382`); the caller keeps the id and calendar on the reservation: `web/apps/beauty-center/src/lib/reservation-fulfilment.ts:47-66`;
+  - `deleteEvent` <- `deleteBookingEvent` (`:385-402`) with `events.delete` (`:395`), a failure logged and false (`:398-401`); the caller: `web/apps/beauty-center/src/app/api/reservations/cancel/route.ts:144-150`.
+  - Generalised: REST requests with `fetch` (`POST /calendar/v3/freeBusy`, `POST /calendar/v3/calendars/{id}/events`, `DELETE /calendar/v3/calendars/{id}/events/{eventId}`); calendars are Google calendar ids the caller passes instead of three environment variables (`:16-18`); busy blocks are cut to the range, sorted and in UTC with the source's overlap rule (`:134-145`), so the query leaves the reply's time zone at Google's default, UTC (the source asked for Madrid's, `:78`); the event colour is the `colour` setting (`c9` is the source's 9, `none` leaves it out); a reply without an event id gives null; a delete names its calendar, and a delete of an event Google no longer has (404, 410) is false; arguments outside their shape throw `RangeError`.
+  - Added: with a records store, a copy of each event made, in the document shape of `interfaces/calendar-event.schema.json` with Google's event id as `_id`, the calendar id and `provider: "google"`, removed when the event is deleted or Google no longer has it, never read for busy times; `simulate: true` keeps events in the process and sends nothing.
+  - Left behind: the event title and description lines (`:274-352`), which reservations writes; the free slots of a day (`:94-222`, appointment-slots); the Madrid offset (`:29-43`, opening-hours); the request logs (`:72,85,354`).
+- `implementation/server/settings.ts`: new; the settings template clod renders at install.
+- `implementation/server/index.ts`: new; the entry module.
+- `tests/web.test.ts`: new; the source's rules it repeats are named in the test names.
+- `tests/fixtures/records.ts`: a byte copy of memory-records' `implementation/server/engine.ts`, the records store the tests use.
+- `examples/consumer.ts`: new.
