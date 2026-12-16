@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "com.clodhub/calendar-deletion",
+  "x-version": "1.0.0",
+  "description": "A retained deletion marker in the configured calendar records collection.",
+  "type": "object",
+  "properties": {
+    "_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "calendar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A calendar the owner names: any text for records-calendar (such as bookings), the calendar's id for google-calendar. A name that is empty or not text counts as not configured."
+    },
+    "deletedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "description": "An instant in YYYY-MM-DDTHH:mm:ss.sssZ form in Coordinated Universal Time."
+    }
+  },
+  "required": [
+    "_id",
+    "calendar",
+    "deletedAt"
+  ],
+  "additionalProperties": false,
+  "x-clodhub-modules": {}
+}
